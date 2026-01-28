@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buoyancy & Density - Pre-Session</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 16px;
+            font-size: 1.4rem;
+        }
+
+        .card h3 {
+            color: #444;
+            margin: 20px 0 12px 0;
+            font-size: 1.1rem;
+        }
+
+        .card p {
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        /* Prediction Challenge */
+        .prediction-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .prediction-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .prediction-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .prediction-item.selected-float {
+            border-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .prediction-item.selected-sink {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .prediction-item .emoji {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+
+        .prediction-item .name {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .prediction-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .prediction-buttons button {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn-float {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .btn-float:hover, .btn-float.active {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-sink {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn-sink:hover, .btn-sink.active {
+            background: #ef4444;
+            color: white;
+        }
+
+        .prediction-status {
+            font-size: 0.8rem;
+            margin-top: 8px;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* Progress tracker */
+        .progress-bar {
+            background: #e5e7eb;
+            border-radius: 10px;
+            height: 8px;
+            margin: 16px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Experiments */
+        .experiment {
+            background: #f0f9ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            border-left: 4px solid #0ea5e9;
+        }
+
+        .experiment h4 {
+            color: #0369a1;
+            margin-bottom: 12px;
+        }
+
+        .experiment ol {
+            margin-left: 20px;
+            margin-bottom: 16px;
+        }
+
+        .experiment li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .question-box {
+            background: #fef3c7;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 12px;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .question-box strong {
+            color: #92400e;
+        }
+
+        .video-placeholder {
+            background: #1f2937;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            color: #9ca3af;
+            margin: 16px 0;
+        }
+
+        .video-placeholder a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        .video-placeholder a:hover {
+            text-decoration: underline;
+        }
+
+        /* Thinking Questions */
+        .thinking-questions {
+            list-style: none;
+        }
+
+        .thinking-questions li {
+            background: linear-gradient(135deg, #fdf4ff 0%, #fae8ff 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-left: 4px solid #a855f7;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .thinking-questions li::before {
+            content: "🤔 ";
+        }
+
+        /* Notes section */
+        .notes-section {
+            margin-top: 20px;
+        }
+
+        .notes-section textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.2s ease;
+        }
+
+        .notes-section textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .notes-section label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            color: white;
+            opacity: 0.8;
+            margin-top: 20px;
+            padding: 20px;
+        }
+
+        /* Print button */
+        .print-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .print-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .print-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+        }
+
+        .student-name-input {
+            margin-bottom: 16px;
+        }
+
+        .student-name-input input {
+            padding: 12px 20px;
+            font-size: 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            width: 250px;
+            text-align: center;
+        }
+
+        .student-name-input input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Print Summary (hidden by default, shown in print) */
+        .print-summary {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.6rem;
+            }
+
+            .prediction-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                color: #000;
+            }
+
+            .container {
+                max-width: 100%;
+            }
+
+            header {
+                color: #333;
+                border-bottom: 2px solid #667eea;
+                padding-bottom: 16px;
+            }
+
+            header h1 {
+                color: #667eea;
+            }
+
+            header p {
+                color: #666;
+            }
+
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                page-break-inside: avoid;
+            }
+
+            /* Hide interactive elements */
+            .prediction-buttons,
+            .progress-bar,
+            .progress-text,
+            .video-placeholder,
+            .print-section,
+            footer,
+            textarea {
+                display: none !important;
+            }
+
+            /* Show print summary */
+            .print-summary {
+                display: block !important;
+                background: #f8f9fa;
+                border-radius: 8px;
+                padding: 12px 16px;
+                margin-top: 8px;
+            }
+
+            .print-summary.empty {
+                color: #999;
+                font-style: italic;
+            }
+
+            /* Prediction items in print */
+            .prediction-item {
+                border: 1px solid #ddd;
+                cursor: default;
+            }
+
+            .prediction-item .prediction-result {
+                display: block !important;
+                font-weight: 600;
+                margin-top: 8px;
+                padding: 4px 12px;
+                border-radius: 12px;
+                font-size: 0.9rem;
+            }
+
+            .prediction-item .prediction-result.float {
+                background: #d1fae5;
+                color: #065f46;
+            }
+
+            .prediction-item .prediction-result.sink {
+                background: #fee2e2;
+                color: #991b1b;
+            }
+
+            .prediction-item .prediction-result.none {
+                background: #f3f4f6;
+                color: #6b7280;
+            }
+
+            .prediction-status {
+                display: none !important;
+            }
+
+            /* Student info header */
+            .print-header {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 20px;
+                padding: 16px;
+                background: #f0f9ff;
+                border-radius: 8px;
+            }
+
+            .print-header h2 {
+                margin: 0;
+                color: #0369a1;
+            }
+
+            .print-header p {
+                margin: 4px 0 0 0;
+                color: #666;
+            }
+
+            .thinking-questions li::before {
+                content: "Q: ";
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Buoyancy & Density</h1>
+            <p>Pre-Session Activities - Complete before our class!</p>
+        </header>
+
+        <!-- Print-only header with student info -->
+        <div class="print-header" style="display: none;">
+            <h2 id="printStudentName">Student Name</h2>
+            <p id="printDate">Date</p>
+        </div>
+
+        <!-- Section 1: Prediction Challenge -->
+        <div class="card">
+            <h2>1. Prediction Challenge</h2>
+            <p>Look at each object below. Without testing, predict whether it will <strong>float</strong> or <strong>sink</strong> in water.</p>
+            <p><em>Trust your instinct - there are no wrong answers here! We'll verify these together in class.</em></p>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <p class="progress-text"><span id="predictedCount">0</span> of 8 predictions made</p>
+
+            <div class="prediction-grid" id="predictionGrid">
+                <!-- Items will be populated by JS -->
+            </div>
+        </div>
+
+        <!-- Section 2: Home Experiments -->
+        <div class="card">
+            <h2>2. Home Experiments</h2>
+            <p>Try these two simple experiments at home. You'll need: a bowl of water, an orange, an egg, and some salt.</p>
+
+            <div class="experiment">
+                <h4>Experiment A: The Orange Puzzle</h4>
+                <ol>
+                    <li>Fill a large bowl or container with water</li>
+                    <li>Place an orange (with peel) in the water. Does it float or sink?</li>
+                    <li>Take the orange out and peel it completely</li>
+                    <li>Place the peeled orange back in the water. What happens now?</li>
+                </ol>
+
+                <div class="video-placeholder">
+                    <p>Watch the experiment first if you'd like:</p>
+                    <p><a href="https://www.youtube.com/results?search_query=orange+peel+float+sink+experiment" target="_blank">Search: Orange Float Sink Experiment</a></p>
+                </div>
+
+                <div class="question-box">
+                    <strong>Think about this:</strong> The peeled orange is <em>lighter</em> than the orange with peel. So why does the lighter one sink?
+                </div>
+
+                <div class="notes-section">
+                    <label for="orangeNotes">Your observations & thoughts:</label>
+                    <textarea id="orangeNotes" placeholder="Write what you observed and any ideas about why this happens..."></textarea>
+                    <div class="print-summary" id="orangeNotesPrint"></div>
+                </div>
+            </div>
+
+            <div class="experiment">
+                <h4>Experiment B: Magic Salt Water</h4>
+                <ol>
+                    <li>Fill a glass with plain tap water</li>
+                    <li>Gently place an egg in the water. (It should sink)</li>
+                    <li>Remove the egg and start adding salt to the water - about 2 tablespoons at a time</li>
+                    <li>Stir well until the salt dissolves</li>
+                    <li>Try the egg again. Keep adding salt until the egg floats!</li>
+                </ol>
+
+                <div class="video-placeholder">
+                    <p>Watch the experiment first if you'd like:</p>
+                    <p><a href="https://www.youtube.com/results?search_query=egg+float+salt+water+experiment" target="_blank">Search: Egg Float Salt Water Experiment</a></p>
+                </div>
+
+                <div class="question-box">
+                    <strong>Think about this:</strong> The egg didn't change at all. So what changed about the water that made the egg float?
+                </div>
+
+                <div class="notes-section">
+                    <label for="saltNotes">Your observations & thoughts:</label>
+                    <textarea id="saltNotes" placeholder="Write what you observed and any ideas about why this happens..."></textarea>
+                    <div class="print-summary" id="saltNotesPrint"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Thinking Questions -->
+        <div class="card">
+            <h2>3. Thinking Questions</h2>
+            <p>These are puzzles for you to think about. Don't worry if you're not sure - we'll explore these together in class!</p>
+
+            <ul class="thinking-questions">
+                <li>A massive steel ship weighing thousands of tons floats on water. But a tiny steel marble sinks immediately. Why?</li>
+                <li>When you push a beach ball underwater, you feel it pushing back against your hands. Who or what is doing the pushing?</li>
+                <li>Imagine you could shrink yourself to the size of an ant (but you're still made of the same stuff). Would you still float in water?</li>
+            </ul>
+
+            <div class="notes-section">
+                <label for="thinkingNotes">Your thoughts on any of these questions:</label>
+                <textarea id="thinkingNotes" placeholder="Write any ideas or guesses you have. It's okay to be unsure!"></textarea>
+                <div class="print-summary" id="thinkingNotesPrint"></div>
+            </div>
+        </div>
+
+        <!-- Print Section -->
+        <div class="card print-section">
+            <h2>Ready to Submit?</h2>
+            <p>Once you've completed all activities, enter your name and click the button to generate a PDF to share.</p>
+
+            <div class="student-name-input">
+                <input type="text" id="studentName" placeholder="Enter your name" />
+            </div>
+
+            <button class="print-btn" onclick="generatePrint()">
+                Generate Summary (Print/Save as PDF)
+            </button>
+        </div>
+
+        <footer>
+            <p>Remember to bring your observations and thoughts to our session!</p>
+        </footer>
+    </div>
+
+    <script>
+        // Prediction items data
+        const items = [
+            { emoji: "🪵", name: "Large wooden block", answer: "float" },
+            { emoji: "🪙", name: "Metal coin", answer: "sink" },
+            { emoji: "🍊", name: "Orange (with peel)", answer: "float" },
+            { emoji: "🍊", name: "Orange (peeled)", answer: "sink", note: "Same orange, just peeled!" },
+            { emoji: "🧊", name: "Ice cube", answer: "float" },
+            { emoji: "🥚", name: "Egg", answer: "sink" },
+            { emoji: "🏐", name: "Beach ball", answer: "float" },
+            { emoji: "🔩", name: "Metal screw", answer: "sink" }
+        ];
+
+        // Store predictions
+        const predictions = {};
+
+        // Render prediction grid
+        function renderPredictions() {
+            const grid = document.getElementById('predictionGrid');
+            grid.innerHTML = items.map((item, index) => `
+                <div class="prediction-item" id="item-${index}" data-index="${index}">
+                    <div class="emoji">${item.emoji}</div>
+                    <div class="name">${item.name}</div>
+                    ${item.note ? `<div style="font-size: 0.75rem; color: #666;">${item.note}</div>` : ''}
+                    <div class="prediction-buttons">
+                        <button class="btn-float" onclick="predict(${index}, 'float')">Float</button>
+                        <button class="btn-sink" onclick="predict(${index}, 'sink')">Sink</button>
+                    </div>
+                    <div class="prediction-status" id="status-${index}"></div>
+                    <span class="prediction-result none" id="result-${index}" style="display: none;">Not answered</span>
+                </div>
+            `).join('');
+        }
+
+        // Handle prediction
+        function predict(index, choice) {
+            predictions[index] = choice;
+
+            const item = document.getElementById(`item-${index}`);
+            const status = document.getElementById(`status-${index}`);
+            const result = document.getElementById(`result-${index}`);
+
+            // Update visual state
+            item.classList.remove('selected-float', 'selected-sink');
+            item.classList.add(choice === 'float' ? 'selected-float' : 'selected-sink');
+
+            // Update button states
+            const buttons = item.querySelectorAll('button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            item.querySelector(`.btn-${choice}`).classList.add('active');
+
+            // Update status
+            status.textContent = `You predicted: ${choice}`;
+
+            // Update print result
+            result.textContent = choice === 'float' ? 'Predicted: Float' : 'Predicted: Sink';
+            result.className = `prediction-result ${choice}`;
+
+            // Update progress
+            updateProgress();
+
+            // Save to localStorage
+            savePredictions();
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const count = Object.keys(predictions).length;
+            const percent = (count / items.length) * 100;
+            document.getElementById('progressFill').style.width = `${percent}%`;
+            document.getElementById('predictedCount').textContent = count;
+        }
+
+        // Save predictions to localStorage
+        function savePredictions() {
+            localStorage.setItem('buoyancy-predictions', JSON.stringify(predictions));
+        }
+
+        // Load predictions from localStorage
+        function loadPredictions() {
+            const saved = localStorage.getItem('buoyancy-predictions');
+            if (saved) {
+                const savedPredictions = JSON.parse(saved);
+                Object.entries(savedPredictions).forEach(([index, choice]) => {
+                    predict(parseInt(index), choice);
+                });
+            }
+        }
+
+        // Save notes to localStorage
+        function saveNotes() {
+            const notes = {
+                orange: document.getElementById('orangeNotes').value,
+                salt: document.getElementById('saltNotes').value,
+                thinking: document.getElementById('thinkingNotes').value
+            };
+            localStorage.setItem('buoyancy-notes', JSON.stringify(notes));
+        }
+
+        // Load notes from localStorage
+        function loadNotes() {
+            const saved = localStorage.getItem('buoyancy-notes');
+            if (saved) {
+                const notes = JSON.parse(saved);
+                document.getElementById('orangeNotes').value = notes.orange || '';
+                document.getElementById('saltNotes').value = notes.salt || '';
+                document.getElementById('thinkingNotes').value = notes.thinking || '';
+            }
+        }
+
+        // Generate print-friendly summary
+        function generatePrint() {
+            const studentName = document.getElementById('studentName').value.trim();
+
+            if (!studentName) {
+                alert('Please enter your name before generating the summary.');
+                document.getElementById('studentName').focus();
+                return;
+            }
+
+            // Save student name
+            localStorage.setItem('buoyancy-student-name', studentName);
+
+            // Update print header
+            document.getElementById('printStudentName').textContent = studentName;
+            document.getElementById('printDate').textContent = 'Completed on: ' + new Date().toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            // Update print summaries for notes
+            const orangeNotes = document.getElementById('orangeNotes').value.trim();
+            const saltNotes = document.getElementById('saltNotes').value.trim();
+            const thinkingNotes = document.getElementById('thinkingNotes').value.trim();
+
+            document.getElementById('orangeNotesPrint').textContent = orangeNotes || '(No observations recorded)';
+            document.getElementById('orangeNotesPrint').className = 'print-summary' + (orangeNotes ? '' : ' empty');
+
+            document.getElementById('saltNotesPrint').textContent = saltNotes || '(No observations recorded)';
+            document.getElementById('saltNotesPrint').className = 'print-summary' + (saltNotes ? '' : ' empty');
+
+            document.getElementById('thinkingNotesPrint').textContent = thinkingNotes || '(No thoughts recorded)';
+            document.getElementById('thinkingNotesPrint').className = 'print-summary' + (thinkingNotes ? '' : ' empty');
+
+            // Trigger print dialog
+            window.print();
+        }
+
+        // Load student name
+        function loadStudentName() {
+            const saved = localStorage.getItem('buoyancy-student-name');
+            if (saved) {
+                document.getElementById('studentName').value = saved;
+            }
+        }
+
+        // Initialize
+        renderPredictions();
+        loadPredictions();
+        loadNotes();
+        loadStudentName();
+
+        // Auto-save notes on change
+        document.querySelectorAll('textarea').forEach(textarea => {
+            textarea.addEventListener('input', saveNotes);
+        });
+
+        // Auto-save student name on change
+        document.getElementById('studentName').addEventListener('input', function() {
+            localStorage.setItem('buoyancy-student-name', this.value);
+        });
+    </script>
+</body>
+</html>
